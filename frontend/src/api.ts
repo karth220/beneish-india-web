@@ -31,14 +31,15 @@ export async function fetchPresets(): Promise<PresetInfo[]> {
 export async function searchStocks(
   query: string,
   exchange: "NSE" | "BSE" = "NSE",
-  limit = 8
+  limit = 8,
+  signal?: AbortSignal
 ): Promise<StockDirectoryItem[]> {
   const params = new URLSearchParams({
     q: query,
     exchange,
     limit: String(limit),
   });
-  const res = await fetch(`/api/search?${params.toString()}`);
+  const res = await fetch(`/api/search?${params.toString()}`, { signal });
   return handleJson<StockDirectoryItem[]>(res);
 }
 
