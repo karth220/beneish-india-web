@@ -27,7 +27,7 @@ export function formatMarketCap(value: number | null | undefined, currency = "IN
   if (currency.toUpperCase() === "INR") {
     const cr = value / 1e7;
     if (cr >= 100000) {
-      return `₹${(cr / 100000).toFixed(2)} Lakh Cr`;
+      return `₹${(cr / 100000).toFixed(2)} L Cr`;
     }
     return `₹${Math.round(cr).toLocaleString("en-IN")} Cr`;
   }
@@ -56,31 +56,31 @@ export function formatScore(score: number): string {
 export function getRiskClasses(tier: "low" | "watch" | "high") {
   if (tier === "high") {
     return {
-      text: "text-rose-700",
-      bg: "bg-rose-50",
-      border: "border-rose-200",
-      badge: "bg-rose-100 text-rose-800 border-rose-200",
-      dot: "bg-rose-600",
-      stroke: "#e11d48",
+      text: "text-rose-400",
+      bg: "bg-rose-500/[0.08]",
+      border: "border-rose-500/25",
+      badge: "bg-rose-500/12 text-rose-300 border-rose-500/25",
+      dot: "bg-rose-400",
+      stroke: "#fb7185",
     };
   }
   if (tier === "watch") {
     return {
-      text: "text-amber-700",
-      bg: "bg-amber-50",
-      border: "border-amber-200",
-      badge: "bg-amber-100 text-amber-900 border-amber-200",
-      dot: "bg-amber-500",
-      stroke: "#d97706",
+      text: "text-amber-400",
+      bg: "bg-amber-500/[0.08]",
+      border: "border-amber-500/25",
+      badge: "bg-amber-500/12 text-amber-300 border-amber-500/25",
+      dot: "bg-amber-400",
+      stroke: "#fbbf24",
     };
   }
   return {
-    text: "text-emerald-700",
-    bg: "bg-emerald-50",
-    border: "border-emerald-200",
-    badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    dot: "bg-emerald-600",
-    stroke: "#059669",
+    text: "text-emerald-400",
+    bg: "bg-emerald-500/[0.08]",
+    border: "border-emerald-500/25",
+    badge: "bg-emerald-500/12 text-emerald-300 border-emerald-500/25",
+    dot: "bg-emerald-400",
+    stroke: "#34d399",
   };
 }
 
