@@ -19,7 +19,7 @@ from app.models import (
     FinancialYearInput,
     TrendPoint,
 )
-from app.presets import normalize_indian_ticker
+from app.presets import COMMON_ALIASES, normalize_indian_ticker, resolve_indian_symbol
 
 CACHE_TTL_SECONDS = 900  # 15 minutes
 _REPORT_CACHE: dict[tuple[str, bool], tuple[float, CompanyReportResponse]] = {}
@@ -278,16 +278,15 @@ def _build_year_data(
     return year_model, short_label, notes
 
 
-def fetch_company_report(
-    raw_symbol: str,
+def _fetch_report_for_resolved_symbol(
+    symbol: str,
+    exch: str,
     *,
-    exchange: str = "NSE",
     year_offset: int = 0,
     classic_aqi: bool = False,
     use_cache: bool = True,
 ) -> CompanyReportResponse:
-    """Fetch all available consecutive annual Beneish M-Score analyses for an Indian company."""
-    symbol, exch = normalize_indian_ticker(raw_symbol, default_exchange=exchange)
+    """Fetch and compute Beneish M-Score history for an exact Yahoo Finance Indian ticker."""
     cache_key = (symbol, classic_aqi)
 
     now = time.time()
@@ -407,6 +406,61 @@ def fetch_company_report(
         history=history,
         trend=trend_chronological,
     )
+
+
+def fetch_company_report(
+    raw_symbol: str,
+    *,
+    exchange: str = "NSE",
+    year_offset: int = 0,
+    classic_aqi: bool = False,
+    use_cache: bool = True,
+) -> CompanyReportResponse:
+    """Fetch consecutive annual Beneish M-Score analyses, auto-resolving partial Indian company names."""
+    cleaned = raw_symbol.strip()
+    if not cleaned:
+        raise ValueError("Ticker symbol or company name cannot be empty.")
+
+    upper = cleaned.upper()
+    is_explicit_ticker = upper.endswith((".NS", ".BO")) or ":" in upper or upper.isdigit()
+
+    # If the user typed a multi-word company name or known alias (e.g. "laurus", "zomato", "laurus labs"),
+    # resolve directly to the real NSE/BSE symbol first.
+    if not is_explicit_ticker and (" " in cleaned or cleaned.lower() in COMMON_ALIASES):
+        resolved = resolve_indian_symbol(cleaned, default_exchange=exchange)
+        if resolved:
+            res_sym, res_exch = resolved
+            return _fetch_report_for_resolved_symbol(
+                res_sym,
+                res_exch,
+                year_offset=year_offset,
+                classic_aqi=classic_aqi,
+                use_cache=use_cache,
+            )
+
+    symbol, exch = normalize_indian_ticker(cleaned, default_exchange=exchange)
+    try:
+        return _fetch_report_for_resolved_symbol(
+            symbol,
+            exch,
+            year_offset=year_offset,
+            classic_aqi=classic_aqi,
+            use_cache=use_cache,
+        )
+    except FinancialDataError as primary_err:
+        # If an exact ticker lookup failed because the user typed a partial name (e.g. "kaynes", "suzlon"),
+        # fall back to live Indian equity search to find the real NSE/BSE ticker!
+        if not is_explicit_ticker and "not applicable to banks" not in str(primary_err).lower():
+            resolved = resolve_indian_symbol(cleaned, default_exchange=exchange)
+            if resolved and resolved[0] != symbol:
+                return _fetch_report_for_resolved_symbol(
+                    resolved[0],
+                    resolved[1],
+                    year_offset=year_offset,
+                    classic_aqi=classic_aqi,
+                    use_cache=use_cache,
+                )
+        raise
 
 
 def batch_screen_companies(
