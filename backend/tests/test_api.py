@@ -157,3 +157,49 @@ def test_manual_calculation_and_csv_upload() -> None:
     assert csv_body["summary"]["total"] == 2
     assert csv_body["summary"]["high_risk"] == 1
     assert csv_body["summary"]["low_risk"] == 1
+
+
+def test_partial_name_search_and_auto_resolution() -> None:
+    clear_cache()
+    mock_search = MagicMock()
+    mock_search.quotes = [
+        {
+            "symbol": "KAYNES.NS",
+            "quoteType": "EQUITY",
+            "shortname": "KAYNES TECHNOLOGY INDIA",
+            "sector": "Technology",
+        },
+        {
+            "symbol": "KAYNES-FUT.BO",
+            "quoteType": "FUTURE",
+            "shortname": "KAYNES FUT",
+        },
+    ]
+
+    with patch("app.presets.yf.Search", return_value=mock_search):
+        res = client.get("/api/search?q=kaynes&exchange=NSE")
+    assert res.status_code == 200
+    items = res.json()
+    assert len(items) == 1
+    assert items[0]["symbol"] == "KAYNES"
+    assert items[0]["exchange"] == "NSE"
+
+    # Partial name passed directly to /api/analyze/ should auto-resolve when direct ticker is empty
+    empty_ticker = MagicMock()
+    empty_ticker.info = {}
+    empty_ticker.income_stmt = pd.DataFrame()
+    empty_ticker.balance_sheet = pd.DataFrame()
+    empty_ticker.cashflow = pd.DataFrame()
+
+    valid_ticker = _mock_yf_ticker()
+
+    def _ticker_factory(sym: str) -> MagicMock:
+        return valid_ticker if sym == "KAYNES.NS" else empty_ticker
+
+    with patch("app.presets.yf.Search", return_value=mock_search), patch(
+        "app.fetcher.yf.Ticker", side_effect=_ticker_factory
+    ):
+        analyze_res = client.get("/api/analyze/kaynes%20tech")
+    assert analyze_res.status_code == 200
+    assert analyze_res.json()["selected"]["company"]["symbol"] == "KAYNES.NS"
+
