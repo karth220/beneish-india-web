@@ -50,6 +50,7 @@ export default function App() {
         classicAqi: useClassicAqi,
       });
       setReport(data);
+      setLastSymbol(data.selected.company.symbol);
       setSelectedYearOffset(0);
     } catch (err) {
       setError(err instanceof Error ? err.message : `Failed to analyze ${symbol}.`);
