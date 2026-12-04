@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Building2, Loader2, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Loader2, Search } from "lucide-react";
 import { searchStocks } from "../api";
 import type { StockDirectoryItem } from "../types";
 
@@ -13,14 +13,14 @@ interface HeroSearchProps {
 }
 
 const QUICK_PICKS = [
-  { symbol: "RELIANCE", label: "Reliance" },
-  { symbol: "TCS", label: "TCS" },
-  { symbol: "INFY", label: "Infosys" },
-  { symbol: "HINDUNILVR", label: "HUL" },
-  { symbol: "ITC", label: "ITC" },
-  { symbol: "TITAN", label: "Titan" },
-  { symbol: "SUNPHARMA", label: "Sun Pharma" },
-  { symbol: "LT", label: "L&T" },
+  "RELIANCE",
+  "TCS",
+  "INFY",
+  "LAURUSLABS",
+  "SUZLON",
+  "POLYCAB",
+  "TITAN",
+  "ITC",
 ];
 
 export function HeroSearch({
@@ -37,12 +37,34 @@ export function HeroSearch({
   const [open, setOpen] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (initialSymbol) {
       setQuery(initialSymbol.replace(/\.(NS|BO)$/i, ""));
     }
   }, [initialSymbol]);
+
+  // Global Cmd/Ctrl+K or '/' shortcut to focus command search
+  useEffect(() => {
+    function onGlobalKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      } else if (
+        e.key === "/" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA"
+      ) {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onGlobalKey);
+    return () => window.removeEventListener("keydown", onGlobalKey);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -113,51 +135,44 @@ export function HeroSearch({
 
   return (
     <section
-      className={`border-b border-slate-200/80 transition-all ${
-        compact ? "bg-white py-5" : "hero-mesh py-14 sm:py-20"
+      className={`border-b border-white/[0.06] transition-all ${
+        compact ? "bg-[#090C13]/90 py-4" : "obsidian-hero py-20 sm:py-28"
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {!compact && (
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-1 text-xs font-semibold text-emerald-800 shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Beneish (1999) 8-Variable &amp; 5-Variable Forensic Model · Indian Equities</span>
-            </div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-              Screen{" "}
-              <span
-                className="font-normal italic text-emerald-800"
-                style={{ fontFamily: "var(--font-serif)" }}
-              >
-                Earnings Quality
-              </span>{" "}
-              Across NSE &amp; BSE
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="font-numeric mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1 text-[11px] font-medium tracking-wide text-slate-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              BENEISH 1999 · 8-VAR &amp; 5-VAR · IND-AS
+            </p>
+            <h1 className="headline-gradient text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[56px] lg:leading-[1.06]">
+              Forensic earnings clarity for Indian equities.
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Instantly calculate the Beneish M-Score, decompose all eight accounting red-flag ratios,
-              and track multi-year forensic trends in ₹ Crores for any listed Indian company.
+            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-400">
+              Compute the Beneish M-Score, inspect factor attribution, and trace multi-year
+              accounting quality across every NSE &amp; BSE company.
             </p>
           </div>
         )}
 
-        {/* Search Command Bar */}
+        {/* Spotlight Command Input */}
         <div
           ref={containerRef}
-          className={`relative mx-auto ${compact ? "max-w-4xl" : "mt-9 max-w-2xl"}`}
+          className={`relative mx-auto ${compact ? "max-w-4xl" : "mt-10 max-w-2xl"}`}
         >
-          <div className="flex flex-col gap-2 rounded-2xl border border-slate-300/90 bg-white p-2 shadow-lg shadow-slate-900/[0.06] ring-4 ring-slate-900/[0.02] focus-within:border-emerald-600 focus-within:ring-emerald-600/10 sm:flex-row sm:items-center">
-            {/* Exchange Toggle */}
-            <div className="flex shrink-0 items-center rounded-xl bg-slate-100 p-1">
+          <div className="flex flex-col gap-2 rounded-2xl border border-white/[0.11] bg-[#0D111A]/95 p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.85)] ring-1 ring-white/[0.03] transition-all focus-within:border-white/25 focus-within:ring-4 focus-within:ring-emerald-500/10 sm:flex-row sm:items-center">
+            {/* Exchange Pill Switch */}
+            <div className="flex shrink-0 items-center rounded-xl bg-white/[0.04] p-0.5 ring-1 ring-white/[0.05]">
               {(["NSE", "BSE"] as const).map((ex) => (
                 <button
                   key={ex}
                   type="button"
                   onClick={() => onExchangeChange(ex)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                  className={`font-numeric rounded-[10px] px-2.5 py-1.5 text-[11px] font-semibold transition-all ${
                     exchange === ex
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-white/[0.12] text-white"
+                      : "text-slate-500 hover:text-slate-300"
                   }`}
                 >
                   {ex}
@@ -165,10 +180,11 @@ export function HeroSearch({
               ))}
             </div>
 
-            {/* Text Input */}
+            {/* Search Input */}
             <div className="relative flex flex-1 items-center">
-              <Search className="pointer-events-none ml-2 h-4 w-4 shrink-0 text-slate-400" />
+              <Search className="pointer-events-none ml-2 h-4 w-4 shrink-0 text-slate-500" />
               <input
+                ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => {
@@ -178,47 +194,52 @@ export function HeroSearch({
                 }}
                 onFocus={() => setOpen(true)}
                 onKeyDown={handleKeyDown}
-                placeholder="Search Indian ticker or company (e.g. RELIANCE, TCS, Titan, 500325)..."
-                className="w-full bg-transparent px-3 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                placeholder="Search any NSE/BSE stock or name (e.g. laurus, suzlon, reliance)…"
+                className="w-full bg-transparent px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none"
                 aria-label="Search Indian stock symbol or company name"
               />
+              {!query && (
+                <kbd className="font-numeric mr-2 hidden rounded-md border border-white/[0.09] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-500 sm:inline-block">
+                  ⌘K
+                </kbd>
+              )}
             </div>
 
-            {/* Analyze CTA */}
+            {/* Pure White Contrast Primary Button */}
             <button
               type="button"
               disabled={loading || !query.trim()}
               onClick={() => submit()}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-semibold text-[#07090E] transition-all hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {loading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Analyzing…</span>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>Analyzing</span>
                 </>
               ) : (
                 <>
-                  <span>Calculate M-Score</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <span>Analyze</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </>
               )}
             </button>
           </div>
 
-          {/* Autocomplete Dropdown */}
+          {/* Frosted Obsidian Autocomplete Menu */}
           {open && (suggestions.length > 0 || searching) && (
-            <div className="absolute right-0 left-0 z-50 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10">
-              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                <span>All NSE &amp; BSE Indian Equities ({exchange})</span>
+            <div className="absolute right-0 left-0 z-50 mt-2 overflow-hidden rounded-2xl border border-white/[0.11] bg-[#0C1018]/98 shadow-2xl shadow-black/80 backdrop-blur-xl">
+              <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2 text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+                <span>NSE &amp; BSE Equities</span>
                 {searching && (
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-medium normal-case text-emerald-700">
+                  <span className="inline-flex items-center gap-1.5 font-normal normal-case tracking-normal text-emerald-400">
                     <Loader2 className="h-3 w-3 animate-spin" />
-                    Searching live…
+                    Searching…
                   </span>
                 )}
               </div>
               {suggestions.length > 0 ? (
-                <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
+                <ul className="max-h-72 divide-y divide-white/[0.04] overflow-y-auto">
                   {suggestions.map((item, idx) => {
                     const highlighted = idx === highlightIdx;
                     return (
@@ -230,28 +251,19 @@ export function HeroSearch({
                             submit(item.symbol);
                           }}
                           className={`flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors ${
-                            highlighted ? "bg-emerald-50" : "hover:bg-slate-50"
+                            highlighted ? "bg-white/[0.07]" : "hover:bg-white/[0.04]"
                           }`}
                         >
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-                              <Building2 className="h-4 w-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-numeric text-xs font-bold text-slate-900">
-                                  {item.symbol}
-                                </span>
-                                <span className="rounded bg-emerald-50 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800">
-                                  {item.exchange}
-                                </span>
-                                <span className="truncate text-xs font-medium text-slate-600">
-                                  {item.name}
-                                </span>
-                              </div>
-                            </div>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="font-numeric shrink-0 text-xs font-semibold text-white">
+                              {item.symbol}
+                            </span>
+                            <span className="font-numeric shrink-0 rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[9px] font-semibold text-slate-400">
+                              {item.exchange}
+                            </span>
+                            <span className="truncate text-xs text-slate-400">{item.name}</span>
                           </div>
-                          <span className="ml-2 shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                          <span className="ml-3 shrink-0 text-[11px] text-slate-500">
                             {item.sector}
                           </span>
                         </button>
@@ -261,27 +273,26 @@ export function HeroSearch({
                 </ul>
               ) : (
                 <div className="px-4 py-4 text-center text-xs text-slate-500">
-                  Searching NSE &amp; BSE listings for &ldquo;{query}&rdquo;…
+                  Searching Indian listings for &ldquo;{query}&rdquo;…
                 </div>
               )}
             </div>
           )}
 
-          {/* Quick-Try Chips */}
+          {/* Minimal Terminal Ticker Chips */}
           <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5">
-            <span className="mr-1 text-xs font-medium text-slate-400">Popular NSE:</span>
-            {QUICK_PICKS.map((item) => (
+            {QUICK_PICKS.map((sym) => (
               <button
-                key={item.symbol}
+                key={sym}
                 type="button"
                 disabled={loading}
                 onClick={() => {
-                  setQuery(item.symbol);
-                  submit(item.symbol);
+                  setQuery(sym);
+                  submit(sym);
                 }}
-                className="rounded-full border border-slate-200/90 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 disabled:opacity-50"
+                className="font-numeric rounded-lg border border-white/[0.06] bg-white/[0.025] px-2.5 py-1 text-[11px] font-medium text-slate-400 transition-all hover:border-white/20 hover:bg-white/[0.07] hover:text-white disabled:opacity-40"
               >
-                {item.label}
+                {sym}
               </button>
             ))}
           </div>
