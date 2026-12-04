@@ -67,23 +67,28 @@ export function HeroSearch({
   }, []);
 
   useEffect(() => {
-    let active = true;
-    setSearching(true);
-    const timer = setTimeout(() => {
-      searchStocks(query, exchange, 8)
+    const controller = new AbortController();
+    let spinnerTimer: ReturnType<typeof setTimeout> | null = null;
+    const debounce = setTimeout(() => {
+      // Only show spinner if search actually takes >180ms (e.g. BSE-only live fallback)
+      spinnerTimer = setTimeout(() => setSearching(true), 180);
+      searchStocks(query, exchange, 8, controller.signal)
         .then((items) => {
-          if (active) setSuggestions(items);
+          setSuggestions(items);
         })
-        .catch(() => {
-          if (active) setSuggestions([]);
+        .catch((err) => {
+          if (err?.name !== "AbortError") setSuggestions([]);
         })
         .finally(() => {
-          if (active) setSearching(false);
+          if (spinnerTimer) clearTimeout(spinnerTimer);
+          setSearching(false);
         });
-    }, 200);
+    }, 50);
     return () => {
-      active = false;
-      clearTimeout(timer);
+      clearTimeout(debounce);
+      if (spinnerTimer) clearTimeout(spinnerTimer);
+      controller.abort();
+      setSearching(false);
     };
   }, [query, exchange]);
 
