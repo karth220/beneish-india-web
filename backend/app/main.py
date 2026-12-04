@@ -24,7 +24,7 @@ from app.models import (
     PresetInfo,
     StockDirectoryItem,
 )
-from app.presets import PRESETS, get_preset_tickers, search_indian_stocks
+from app.presets import PRESETS, get_preset_tickers, search_indian_stocks_live
 
 app = FastAPI(
     title="Beneish M-Score India API",
@@ -67,10 +67,11 @@ def list_presets() -> list[PresetInfo]:
 
 @app.get("/api/search", response_model=list[StockDirectoryItem])
 def search_stocks(
-    q: str = Query(default="", description="Search Indian NSE tickers or company names"),
+    q: str = Query(default="", description="Search Indian NSE/BSE tickers or partial company names"),
+    exchange: str = Query(default="NSE", pattern="^(NSE|BSE|nse|bse)$"),
     limit: int = Query(default=10, ge=1, le=25),
 ) -> list[StockDirectoryItem]:
-    return search_indian_stocks(q, limit=limit)
+    return search_indian_stocks_live(q, exchange=exchange.upper(), limit=limit)
 
 
 @app.get("/api/analyze/{symbol}", response_model=CompanyReportResponse)
