@@ -161,45 +161,44 @@ def test_manual_calculation_and_csv_upload() -> None:
 
 def test_partial_name_search_and_auto_resolution() -> None:
     clear_cache()
+
+    # Instant local search across the bundled 2,600+ official NSE equities (zero network calls!)
+    with patch("app.presets.yf.Search") as mock_yf_search:
+        res_laurus = client.get("/api/search?q=laurus&exchange=NSE")
+        assert res_laurus.status_code == 200
+        laurus_items = res_laurus.json()
+        assert laurus_items[0]["symbol"] == "LAURUSLABS"
+        mock_yf_search.assert_not_called()
+
+    # BSE-only / unlisted-in-NSE fallback still uses live yf.Search and filters out FUTURE quotes
     mock_search = MagicMock()
     mock_search.quotes = [
         {
-            "symbol": "KAYNES.NS",
+            "symbol": "CUSTOMBSE.BO",
             "quoteType": "EQUITY",
-            "shortname": "KAYNES TECHNOLOGY INDIA",
-            "sector": "Technology",
+            "shortname": "CUSTOM BSE MICROCAP LTD",
+            "sector": "Industrials",
         },
         {
-            "symbol": "KAYNES-FUT.BO",
+            "symbol": "CUSTOMBSE-FUT.BO",
             "quoteType": "FUTURE",
-            "shortname": "KAYNES FUT",
+            "shortname": "CUSTOM BSE FUT",
         },
     ]
 
     with patch("app.presets.yf.Search", return_value=mock_search):
-        res = client.get("/api/search?q=kaynes&exchange=NSE")
+        res = client.get("/api/search?q=custombse&exchange=BSE")
     assert res.status_code == 200
     items = res.json()
     assert len(items) == 1
-    assert items[0]["symbol"] == "KAYNES"
-    assert items[0]["exchange"] == "NSE"
+    assert items[0]["symbol"] == "CUSTOMBSE"
+    assert items[0]["exchange"] == "BSE"
 
-    # Partial name passed directly to /api/analyze/ should auto-resolve when direct ticker is empty
-    empty_ticker = MagicMock()
-    empty_ticker.info = {}
-    empty_ticker.income_stmt = pd.DataFrame()
-    empty_ticker.balance_sheet = pd.DataFrame()
-    empty_ticker.cashflow = pd.DataFrame()
-
+    # Partial name passed directly to /api/analyze/ should auto-resolve to LAURUSLABS.NS immediately
     valid_ticker = _mock_yf_ticker()
-
-    def _ticker_factory(sym: str) -> MagicMock:
-        return valid_ticker if sym == "KAYNES.NS" else empty_ticker
-
-    with patch("app.presets.yf.Search", return_value=mock_search), patch(
-        "app.fetcher.yf.Ticker", side_effect=_ticker_factory
-    ):
-        analyze_res = client.get("/api/analyze/kaynes%20tech")
+    with patch("app.fetcher.yf.Ticker", return_value=valid_ticker) as ticker_cls:
+        analyze_res = client.get("/api/analyze/laurus")
     assert analyze_res.status_code == 200
-    assert analyze_res.json()["selected"]["company"]["symbol"] == "KAYNES.NS"
+    ticker_cls.assert_called_once_with("LAURUSLABS.NS")
+    assert analyze_res.json()["selected"]["company"]["symbol"] == "LAURUSLABS.NS"
 
