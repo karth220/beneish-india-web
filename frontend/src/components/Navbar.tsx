@@ -1,4 +1,3 @@
-import { Activity, BookOpen, Calculator, Layers, ShieldCheck } from "lucide-react";
 import type { ActiveTab } from "../types";
 
 interface NavbarProps {
@@ -7,91 +6,95 @@ interface NavbarProps {
   onLogoClick: () => void;
 }
 
-const NAV_ITEMS: { id: ActiveTab; label: string; icon: typeof Activity }[] = [
-  { id: "analyzer", label: "Company Analyzer", icon: Activity },
-  { id: "screener", label: "Sector Screener", icon: Layers },
-  { id: "manual", label: "Manual & CSV", icon: Calculator },
-  { id: "methodology", label: "Methodology", icon: BookOpen },
+const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
+  { id: "analyzer", label: "Analyzer" },
+  { id: "screener", label: "Screener" },
+  { id: "manual", label: "Manual & CSV" },
+  { id: "methodology", label: "Model" },
 ];
 
 export function Navbar({ activeTab, onSelectTab, onLogoClick }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Brand */}
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#07090E]/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Bespoke Minimalist Monogram + Wordmark */}
         <button
           type="button"
           onClick={onLogoClick}
-          className="group flex items-center gap-3 text-left focus:outline-none"
+          className="group flex items-center gap-2.5 text-left focus:outline-none"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-emerald-400 shadow-sm ring-1 ring-slate-900/10 transition-transform group-hover:scale-[1.03]">
-            <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[15px] font-extrabold tracking-tight text-slate-900">
-                Beneish<span className="text-emerald-700">India</span>
-              </span>
-              <span className="hidden rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-800 uppercase ring-1 ring-emerald-200 sm:inline-block">
-                M-Score
-              </span>
-            </div>
-            <p className="text-[11px] font-medium text-slate-500">
-              Forensic Earnings Intelligence
-            </p>
-          </div>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.04] transition-colors group-hover:border-white/25 group-hover:bg-white/[0.08]">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-3.5 w-3.5 text-white"
+              aria-hidden="true"
+            >
+              <path
+                d="M3.5 17.5V6.5L8.75 13L14 6.5V17.5"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="19.5" cy="16.5" r="2.1" fill="#34d399" />
+            </svg>
+          </span>
+          <span className="flex items-baseline gap-1.5 text-[14px] tracking-tight">
+            <span className="font-semibold text-white">beneish</span>
+            <span className="font-numeric text-xs text-slate-600">/</span>
+            <span className="font-numeric text-xs font-medium text-slate-400 transition-colors group-hover:text-slate-200">
+              india
+            </span>
+          </span>
         </button>
 
-        {/* Center Navigation Pills */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden items-center gap-1 rounded-xl border border-slate-200/90 bg-slate-100/75 p-1 md:flex"
-        >
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+        {/* Razor-Clean Center Navigation */}
+        <nav aria-label="Primary Navigation" className="hidden items-center gap-1 md:flex">
+          {NAV_ITEMS.map(({ id, label }) => {
             const active = activeTab === id;
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => onSelectTab(id)}
-                className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                className={`relative rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
                   active
-                    ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 ${active ? "text-emerald-700" : "text-slate-400"}`} />
                 {label}
               </button>
             );
           })}
         </nav>
 
-        {/* Market Status Pill */}
-        <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-600 lg:flex">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span>NSE · BSE</span>
-          <span className="text-slate-300">|</span>
-          <span className="text-slate-500">Ind-AS</span>
+        {/* Minimal Market Status Indicator */}
+        <div className="hidden items-center gap-2 text-[11px] font-medium text-slate-400 sm:flex">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+          <span className="font-numeric tracking-wide text-slate-400">NSE · BSE</span>
         </div>
       </div>
 
-      {/* Mobile Bottom-Row Nav */}
-      <div className="flex items-center gap-1 overflow-x-auto border-t border-slate-100 px-3 py-2 md:hidden">
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+      {/* Mobile Nav Strip */}
+      <div className="flex items-center gap-1 overflow-x-auto border-t border-white/[0.05] px-3 py-2 md:hidden">
+        {NAV_ITEMS.map(({ id, label }) => {
           const active = activeTab === id;
           return (
             <button
               key={id}
               type="button"
               onClick={() => onSelectTab(id)}
-              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
-                  ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-white text-[#07090E]"
+                  : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
               {label}
             </button>
           );
