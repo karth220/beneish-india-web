@@ -28,8 +28,16 @@ export async function fetchPresets(): Promise<PresetInfo[]> {
   return handleJson<PresetInfo[]>(res);
 }
 
-export async function searchStocks(query: string, limit = 8): Promise<StockDirectoryItem[]> {
-  const params = new URLSearchParams({ q: query, limit: String(limit) });
+export async function searchStocks(
+  query: string,
+  exchange: "NSE" | "BSE" = "NSE",
+  limit = 8
+): Promise<StockDirectoryItem[]> {
+  const params = new URLSearchParams({
+    q: query,
+    exchange,
+    limit: String(limit),
+  });
   const res = await fetch(`/api/search?${params.toString()}`);
   return handleJson<StockDirectoryItem[]>(res);
 }
