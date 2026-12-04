@@ -4,7 +4,6 @@ import {
   ArrowUpDown,
   ArrowUpRight,
   Download,
-  Layers,
   Loader2,
   Play,
   Search,
@@ -101,21 +100,17 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-700 uppercase">
-            <Layers className="h-3.5 w-3.5" />
-            <span>Multi-Company Forensic Screener</span>
-          </div>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
-            Indian Sector &amp; Watchlist Screener
-          </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Screen curated non-financial NIFTY sector baskets or enter your own NSE/BSE watchlist
-            to rank companies by earnings manipulation risk. Click any row for a full forensic deep dive.
-          </p>
-        </div>
+      <div>
+        <span className="font-numeric text-[10px] font-semibold tracking-widest text-emerald-400 uppercase">
+          Batch Screener
+        </span>
+        <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-white">
+          Sector &amp; Watchlist Screener
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
+          Screen non-financial NIFTY baskets or custom Indian tickers side by side. Click any row
+          to inspect its full forensic breakdown.
+        </p>
       </div>
 
       {/* Preset Cards */}
@@ -128,36 +123,34 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
               type="button"
               disabled={loading}
               onClick={() => executePreset(preset.id)}
-              className={`surface-card group flex flex-col justify-between rounded-2xl p-5 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-300 ${
-                active ? "border-emerald-600 ring-2 ring-emerald-600/15" : ""
+              className={`slick-card slick-card-hover group flex flex-col justify-between rounded-2xl p-5 text-left ${
+                active ? "border-emerald-500/40 ring-1 ring-emerald-500/20" : ""
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                    {preset.label}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 group-hover:bg-emerald-50 group-hover:text-emerald-800">
+                  <span className="text-sm font-semibold text-white">{preset.label}</span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-slate-300 transition-colors group-hover:bg-white group-hover:text-[#07090E]">
                     <Play className="h-2.5 w-2.5 fill-current" />
                     Run
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
                   {preset.description}
                 </p>
               </div>
-              <div className="mt-3 flex flex-wrap gap-1">
+              <div className="mt-3.5 flex flex-wrap gap-1">
                 {preset.tickers.slice(0, 5).map((t) => (
                   <span
                     key={t}
-                    className="font-numeric rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600"
+                    className="font-numeric rounded bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-400"
                   >
                     {t.replace(".NS", "")}
                   </span>
                 ))}
                 {preset.tickers.length > 5 && (
-                  <span className="text-[10px] font-semibold text-slate-400">
-                    +{preset.tickers.length - 5} more
+                  <span className="font-numeric text-[10px] text-slate-500">
+                    +{preset.tickers.length - 5}
                   </span>
                 )}
               </div>
@@ -167,132 +160,88 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
       </div>
 
       {/* Custom Watchlist Input */}
-      <div className="surface-card rounded-2xl p-5">
-        <label className="block text-xs font-bold tracking-wider text-slate-500 uppercase">
-          Or Screen Custom NSE / BSE Tickers (comma or space separated, up to 25)
+      <div className="slick-card rounded-2xl p-5">
+        <label className="font-numeric block text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+          Custom Watchlist (comma or space separated, up to 25 NSE/BSE symbols or names)
         </label>
         <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
           <div className="relative flex flex-1 items-center">
-            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-500" />
             <input
               type="text"
               value={customTickers}
               onChange={(e) => setCustomTickers(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && executeCustom()}
-              placeholder="e.g. RELIANCE, TCS, INFY, TITAN, ASIANPAINT, 500325"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-4 pl-10 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              placeholder="laurus, suzlon, polycab, reliance, tcs, infy..."
+              className="w-full rounded-xl border border-white/[0.09] bg-[#07090E] py-2.5 pr-4 pl-10 text-sm text-white placeholder:text-slate-600 focus:border-white/25 focus:outline-none"
             />
           </div>
           <button
             type="button"
             disabled={loading || !customTickers.trim()}
             onClick={executeCustom}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[13px] font-semibold text-[#07090E] transition-colors hover:bg-slate-200 disabled:opacity-40"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-            Screen Custom List
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+            Run Screen
           </button>
         </div>
       </div>
 
-      {/* Loading State */}
       {loading && (
-        <div className="surface-card flex flex-col items-center justify-center rounded-2xl py-16 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-700" />
-          <p className="mt-3 text-sm font-semibold text-slate-800">
-            Fetching live NSE/BSE annual statements and computing Beneish M-Scores…
+        <div className="slick-card flex flex-col items-center justify-center rounded-2xl py-16 text-center">
+          <Loader2 className="h-7 w-7 animate-spin text-emerald-400" />
+          <p className="mt-3 text-sm font-medium text-white">
+            Fetching NSE/BSE statements and computing M-Scores…
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Analyzing multiple companies concurrently. First run typically takes 4–10 seconds.
-          </p>
+          <p className="mt-1 text-xs text-slate-500">Screening companies concurrently.</p>
         </div>
       )}
 
       {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+        <div className="flex items-start gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/[0.08] p-4 text-sm text-rose-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
           <div>
-            <p className="font-bold">Screening Error</p>
-            <p className="mt-0.5 text-xs">{error}</p>
+            <p className="font-semibold">Screening Error</p>
+            <p className="mt-0.5 text-xs text-rose-300/90">{error}</p>
           </div>
         </div>
       )}
 
-      {/* Screening Results */}
       {!loading && data && (
         <div className="space-y-6">
           {/* Summary KPI Row */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <button
-              type="button"
-              onClick={() => setFilterTier("all")}
-              className={`surface-card rounded-2xl p-4 text-left transition-all ${
-                filterTier === "all" ? "ring-2 ring-slate-900" : ""
-              }`}
-            >
-              <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                Screened
-              </span>
-              <div className="font-numeric mt-1 text-2xl font-extrabold text-slate-900">
-                {data.summary.total}
-              </div>
-              <span className="text-[11px] text-slate-500">Companies analyzed</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterTier("high")}
-              className={`surface-card rounded-2xl p-4 text-left transition-all ${
-                filterTier === "high" ? "ring-2 ring-rose-600" : ""
-              }`}
-            >
-              <span className="text-[11px] font-bold tracking-wider text-rose-600 uppercase">
-                Red Flag (&gt; -1.78)
-              </span>
-              <div className="font-numeric mt-1 text-2xl font-extrabold text-rose-700">
-                {data.summary.high_risk}
-              </div>
-              <span className="text-[11px] text-slate-500">Likely manipulators</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterTier("watch")}
-              className={`surface-card rounded-2xl p-4 text-left transition-all ${
-                filterTier === "watch" ? "ring-2 ring-amber-500" : ""
-              }`}
-            >
-              <span className="text-[11px] font-bold tracking-wider text-amber-700 uppercase">
-                Watchlist
-              </span>
-              <div className="font-numeric mt-1 text-2xl font-extrabold text-amber-700">
-                {data.summary.watchlist}
-              </div>
-              <span className="text-[11px] text-slate-500">-2.22 to -1.78</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterTier("low")}
-              className={`surface-card rounded-2xl p-4 text-left transition-all ${
-                filterTier === "low" ? "ring-2 ring-emerald-600" : ""
-              }`}
-            >
-              <span className="text-[11px] font-bold tracking-wider text-emerald-700 uppercase">
-                Low Risk (&lt; -2.22)
-              </span>
-              <div className="font-numeric mt-1 text-2xl font-extrabold text-emerald-700">
-                {data.summary.low_risk}
-              </div>
-              <span className="text-[11px] text-slate-500">Clean accounting signals</span>
-            </button>
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+            {[
+              { id: "all" as const, label: "Screened", count: data.summary.total, sub: "Total analyzed", color: "text-white", ring: "border-white/30" },
+              { id: "high" as const, label: "Red Flag", count: data.summary.high_risk, sub: "M8 > -1.78", color: "text-rose-400", ring: "border-rose-500/50" },
+              { id: "watch" as const, label: "Watchlist", count: data.summary.watchlist, sub: "-2.22 to -1.78", color: "text-amber-400", ring: "border-amber-500/50" },
+              { id: "low" as const, label: "Low Risk", count: data.summary.low_risk, sub: "M8 < -2.22", color: "text-emerald-400", ring: "border-emerald-500/50" },
+            ].map((kpi) => (
+              <button
+                key={kpi.id}
+                type="button"
+                onClick={() => setFilterTier(kpi.id)}
+                className={`slick-card rounded-2xl p-4 text-left transition-all ${
+                  filterTier === kpi.id ? kpi.ring : ""
+                }`}
+              >
+                <span className="font-numeric text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+                  {kpi.label}
+                </span>
+                <div className={`font-numeric mt-1 text-2xl font-bold ${kpi.color}`}>
+                  {kpi.count}
+                </div>
+                <span className="font-numeric text-[10px] text-slate-500">{kpi.sub}</span>
+              </button>
+            ))}
           </div>
 
           {/* Results Table */}
-          <div className="surface-card overflow-hidden rounded-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
-              <h2 className="text-base font-bold text-slate-900">
-                Ranked Screening Results ({displayedResults.length})
+          <div className="slick-card overflow-hidden rounded-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-6 py-4">
+              <h2 className="text-sm font-semibold text-white">
+                Ranked Results ({displayedResults.length})
               </h2>
               <div className="flex items-center gap-2">
                 <button
@@ -303,10 +252,10 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
                       `beneish_screener_${selectedPreset || "custom"}.csv`
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-white/20 hover:text-white"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Export CSV
+                  CSV
                 </button>
                 <button
                   type="button"
@@ -316,7 +265,7 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
                       `beneish_screener_${selectedPreset || "custom"}.json`
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-white/20 hover:text-white"
                 >
                   <Download className="h-3.5 w-3.5" />
                   JSON
@@ -327,15 +276,14 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                  <tr className="border-b border-white/[0.06] bg-white/[0.02] text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
                     <th className="px-5 py-3">
                       <button
                         type="button"
                         onClick={() => toggleSort("symbol")}
-                        className="inline-flex items-center gap-1 hover:text-slate-900"
+                        className="inline-flex items-center gap-1 hover:text-white"
                       >
-                        Company
-                        <ArrowUpDown className="h-3 w-3" />
+                        Company <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </th>
                     <th className="px-4 py-3 text-center">FY</th>
@@ -343,30 +291,27 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
                       <button
                         type="button"
                         onClick={() => toggleSort("m_score_8")}
-                        className="inline-flex items-center gap-1 hover:text-slate-900"
+                        className="inline-flex items-center gap-1 hover:text-white"
                       >
-                        M-Score (8v)
-                        <ArrowUpDown className="h-3 w-3" />
+                        M-Score (8v) <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </th>
                     <th className="px-4 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => toggleSort("m_score_5")}
-                        className="inline-flex items-center gap-1 hover:text-slate-900"
+                        className="inline-flex items-center gap-1 hover:text-white"
                       >
-                        M-Score (5v)
-                        <ArrowUpDown className="h-3 w-3" />
+                        5v <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </th>
                     <th className="px-3 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => toggleSort("dsri")}
-                        className="inline-flex items-center gap-1 hover:text-slate-900"
+                        className="inline-flex items-center gap-1 hover:text-white"
                       >
-                        DSRI
-                        <ArrowUpDown className="h-3 w-3" />
+                        DSRI <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </th>
                     <th className="px-3 py-3 text-right">GMI</th>
@@ -376,16 +321,15 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
                       <button
                         type="button"
                         onClick={() => toggleSort("tata")}
-                        className="inline-flex items-center gap-1 hover:text-slate-900"
+                        className="inline-flex items-center gap-1 hover:text-white"
                       >
-                        TATA
-                        <ArrowUpDown className="h-3 w-3" />
+                        TATA <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </th>
                     <th className="px-5 py-3">Verdict</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.04]">
                   {displayedResults.map((item) => {
                     const risk = getRiskClasses(item.risk_tier);
                     const fyShort = item.current_year.fiscal_year.split(" ")[0];
@@ -393,48 +337,48 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
                       <tr
                         key={item.company.symbol}
                         onClick={() => onInspectCompany(item.company.symbol)}
-                        className="group cursor-pointer transition-colors hover:bg-emerald-50/40"
+                        className="group cursor-pointer transition-colors hover:bg-white/[0.035]"
                       >
                         <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-2">
-                            <span className="font-numeric text-xs font-bold text-slate-900 group-hover:text-emerald-800">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-numeric text-xs font-semibold text-white">
                               {item.company.symbol}
                             </span>
-                            <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-700" />
+                            <ArrowUpRight className="h-3.5 w-3.5 text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-400" />
                           </div>
                           <div className="text-xs text-slate-500">{item.company.name}</div>
                         </td>
-                        <td className="font-numeric px-4 py-3.5 text-center text-xs font-semibold text-slate-600">
+                        <td className="font-numeric px-4 py-3.5 text-center text-xs text-slate-400">
                           {fyShort}
                         </td>
-                        <td className={`font-numeric px-4 py-3.5 text-right text-sm font-extrabold ${risk.text}`}>
+                        <td className={`font-numeric px-4 py-3.5 text-right text-sm font-bold ${risk.text}`}>
                           {formatScore(item.m_score_8)}
                         </td>
-                        <td className="font-numeric px-4 py-3.5 text-right text-xs font-semibold text-slate-600">
+                        <td className="font-numeric px-4 py-3.5 text-right text-xs text-slate-400">
                           {formatScore(item.m_score_5)}
                         </td>
-                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-700">
+                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-300">
                           {getCompVal(item, "DSRI").toFixed(2)}
                         </td>
-                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-700">
+                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-300">
                           {getCompVal(item, "GMI").toFixed(2)}
                         </td>
-                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-700">
+                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-300">
                           {getCompVal(item, "AQI").toFixed(2)}
                         </td>
-                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-700">
+                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-300">
                           {getCompVal(item, "SGI").toFixed(2)}
                         </td>
-                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-700">
+                        <td className="font-numeric px-3 py-3.5 text-right text-xs text-slate-300">
                           {getCompVal(item, "TATA").toFixed(3)}
                         </td>
                         <td className="px-5 py-3.5">
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${risk.badge}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${risk.badge}`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${risk.dot}`} />
                             {item.risk_tier === "high"
-                              ? "Likely Manipulator"
+                              ? "Red Flag"
                               : item.risk_tier === "watch"
                               ? "Watchlist"
                               : "Low Risk"}
@@ -449,9 +393,9 @@ export function BatchScreener({ onInspectCompany }: BatchScreenerProps) {
           </div>
 
           {data.errors.length > 0 && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-              <p className="font-bold">Skipped / Unavailable Symbols ({data.errors.length})</p>
-              <ul className="mt-1.5 space-y-1">
+            <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-4 text-xs text-amber-200">
+              <p className="font-semibold">Skipped Symbols ({data.errors.length})</p>
+              <ul className="mt-1.5 space-y-1 text-amber-300/85">
                 {data.errors.map((e) => (
                   <li key={e.symbol}>
                     <strong className="font-numeric">{e.symbol}:</strong> {e.error}
