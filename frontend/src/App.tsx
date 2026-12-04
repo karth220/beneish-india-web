@@ -1,14 +1,5 @@
 import { useState } from "react";
-import {
-  AlertTriangle,
-  ArrowRight,
-  BarChart3,
-  Building2,
-  Calculator,
-  Layers,
-  ShieldCheck,
-  TrendingUp,
-} from "lucide-react";
+import { AlertTriangle, ArrowUpRight, BarChart3, Calculator, Layers, TrendingUp } from "lucide-react";
 import { analyzeCompany } from "./api";
 import { BatchScreener } from "./components/BatchScreener";
 import { ComponentGrid } from "./components/ComponentGrid";
@@ -72,7 +63,7 @@ export default function App() {
     : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F8FA] text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#07090E] text-slate-100">
       <Navbar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -96,171 +87,153 @@ export default function App() {
             />
 
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-              {/* Error Callout */}
               {error && (
-                <div className="mx-auto mb-8 max-w-3xl rounded-2xl border border-rose-200 bg-rose-50 p-5 shadow-xs">
+                <div className="mx-auto mb-8 max-w-3xl rounded-2xl border border-rose-500/25 bg-rose-500/[0.08] p-5">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
                     <div>
-                      <h3 className="text-sm font-bold text-rose-900">
-                        Unable to Calculate Beneish M-Score for &ldquo;{lastSymbol}&rdquo;
+                      <h3 className="text-sm font-semibold text-rose-200">
+                        Unable to calculate Beneish M-Score for &ldquo;{lastSymbol}&rdquo;
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-rose-800">{error}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-rose-300/90">{error}</p>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Landing Feature Showcase (when no company analyzed yet) */}
+              {/* Landing Overview (minimal, editorial, obsidian) */}
               {!report && !loading && (
-                <div className="space-y-12 py-4">
-                  {/* Three Value Pillars */}
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                    <div className="surface-card rounded-2xl p-6">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70">
-                        <BarChart3 className="h-5 w-5" />
-                      </div>
-                      <h3 className="mt-4 text-base font-bold text-slate-900">
-                        Live NSE &amp; BSE Ind-AS Extraction
+                <div className="space-y-8 py-6">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className="slick-card rounded-2xl p-6">
+                      <BarChart3 className="h-5 w-5 text-emerald-400" strokeWidth={1.75} />
+                      <h3 className="mt-4 text-sm font-semibold text-white">
+                        Every NSE &amp; BSE Equity
                       </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                        Pulls multi-year annual income, balance sheet, and cash flow statements in{" "}
-                        <strong>₹ Crores</strong>, computes all 8 Beneish indices, and warns
-                        automatically on banks and NBFCs.
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                        Live partial-name search across Indian listings, Ind-AS statement parsing in
+                        ₹ Crores, and automatic bank/NBFC safeguards.
                       </p>
                     </div>
 
-                    <div className="surface-card rounded-2xl p-6">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-200/70">
-                        <TrendingUp className="h-5 w-5" />
-                      </div>
-                      <h3 className="mt-4 text-base font-bold text-slate-900">
-                        Multi-Year Trend &amp; Factor Attribution
+                    <div className="slick-card rounded-2xl p-6">
+                      <TrendingUp className="h-5 w-5 text-emerald-400" strokeWidth={1.75} />
+                      <h3 className="mt-4 text-sm font-semibold text-white">
+                        Multi-Year Trend &amp; Attribution
                       </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                        Visualize how a company&apos;s M-Score evolves across consecutive Indian
-                        fiscal years and inspect the exact algebraic point impact of every variable.
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                        Track M-Score progression across fiscal years and decompose the exact point
+                        contribution of each forensic variable.
                       </p>
                     </div>
 
-                    <div className="surface-card rounded-2xl p-6">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-800 ring-1 ring-slate-200">
-                        <Layers className="h-5 w-5" />
-                      </div>
-                      <h3 className="mt-4 text-base font-bold text-slate-900">
-                        Sector Screening &amp; Unlisted CSV Mode
+                    <div className="slick-card rounded-2xl p-6">
+                      <Layers className="h-5 w-5 text-emerald-400" strokeWidth={1.75} />
+                      <h3 className="mt-4 text-sm font-semibold text-white">
+                        Sector Baskets &amp; Unlisted CSV
                       </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                        Batch-screen NIFTY IT, FMCG, Pharma, Auto, or Bluechip baskets in seconds,
-                        or upload Screener.in / annual-report CSV data for private Indian firms.
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                        Screen NIFTY IT, Pharma, FMCG, Auto, and Bluechip cohorts or upload custom
+                        Screener.in / annual report spreadsheets.
                       </p>
                     </div>
                   </div>
 
-                  {/* Action Cards */}
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <button
                       type="button"
                       onClick={() => setActiveTab("screener")}
-                      className="surface-card group flex items-center justify-between rounded-2xl p-6 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-300"
+                      className="slick-card slick-card-hover group flex items-center justify-between rounded-2xl p-6 text-left"
                     >
                       <div>
-                        <span className="text-[11px] font-bold tracking-wider text-emerald-700 uppercase">
-                          Sector Watchlists
+                        <span className="font-numeric text-[10px] font-semibold tracking-widest text-emerald-400 uppercase">
+                          Watchlist Screening
                         </span>
-                        <h3 className="mt-1 text-lg font-bold text-slate-900">
+                        <h3 className="mt-1 text-base font-semibold text-white">
                           Open NSE Sector Screener
                         </h3>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Rank NIFTY Bluechip, IT, FMCG, Pharma, or Auto companies side-by-side.
+                        <p className="mt-1 text-xs text-slate-400">
+                          Rank curated non-financial cohorts and jump straight into any company.
                         </p>
                       </div>
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
-                        <ArrowRight className="h-5 w-5" />
-                      </div>
+                      <ArrowUpRight className="h-5 w-5 shrink-0 text-slate-500 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setActiveTab("manual")}
-                      className="surface-card group flex items-center justify-between rounded-2xl p-6 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-300"
+                      className="slick-card slick-card-hover group flex items-center justify-between rounded-2xl p-6 text-left"
                     >
                       <div>
-                        <span className="text-[11px] font-bold tracking-wider text-amber-700 uppercase">
-                          Screener.in / Annual Reports
+                        <span className="font-numeric text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
+                          Custom / Private Firms
                         </span>
-                        <h3 className="mt-1 text-lg font-bold text-slate-900">
-                          Try Manual Form &amp; CSV Upload
+                        <h3 className="mt-1 text-base font-semibold text-white">
+                          Manual Calculator &amp; CSV Upload
                         </h3>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Test a live red-flag manipulator demo or calculate M-Score from custom ₹ Cr numbers.
+                        <p className="mt-1 text-xs text-slate-400">
+                          Run the 1-click red-flag manipulator demo or score custom ₹ Crore numbers.
                         </p>
                       </div>
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition-colors group-hover:bg-slate-900 group-hover:text-white">
-                        <Calculator className="h-5 w-5" />
-                      </div>
+                      <Calculator className="h-5 w-5 shrink-0 text-slate-500 transition-colors group-hover:text-white" />
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* Active Company Forensic Dashboard */}
+              {/* Active Company Bento Dashboard */}
               {activeAnalysis && report && (
-                <div className="space-y-8">
-                  {/* Company Header Strip */}
-                  <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-emerald-400 shadow-sm">
-                        <Building2 className="h-6 w-6" />
+                <div className="space-y-6">
+                  {/* Sleek Ticker Identity Strip */}
+                  <div className="slick-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-6 py-5">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                          {activeAnalysis.company.name}
+                        </h1>
+                        <span className="font-numeric rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 text-xs font-semibold text-slate-200">
+                          {activeAnalysis.company.symbol}
+                        </span>
+                        <span className="font-numeric rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                          {activeAnalysis.company.exchange}
+                        </span>
                       </div>
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-                            {activeAnalysis.company.name}
-                          </h1>
-                          <span className="font-numeric rounded-lg bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800">
-                            {activeAnalysis.company.symbol}
-                          </span>
-                          <span className="rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-200/70">
-                            {activeAnalysis.company.exchange}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs font-medium text-slate-500">
-                          {activeAnalysis.company.sector || "Sector N/A"}
-                          {activeAnalysis.company.industry
-                            ? ` · ${activeAnalysis.company.industry}`
-                            : ""}{" "}
-                          · Comparing{" "}
-                          <strong className="text-slate-700">
-                            {activeAnalysis.current_year.fiscal_year}
-                          </strong>{" "}
-                          vs{" "}
-                          <strong className="text-slate-700">
-                            {activeAnalysis.prior_year.fiscal_year}
-                          </strong>
-                        </p>
-                      </div>
+                      <p className="mt-1.5 text-xs text-slate-400">
+                        {activeAnalysis.company.sector || "Sector N/A"}
+                        {activeAnalysis.company.industry
+                          ? ` · ${activeAnalysis.company.industry}`
+                          : ""}{" "}
+                        <span className="text-slate-600">|</span>{" "}
+                        <span className="font-numeric text-slate-300">
+                          {activeAnalysis.current_year.fiscal_year}
+                        </span>{" "}
+                        vs{" "}
+                        <span className="font-numeric text-slate-400">
+                          {activeAnalysis.prior_year.fiscal_year}
+                        </span>
+                      </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-5">
+                    <div className="flex flex-wrap items-center gap-6">
                       {activeAnalysis.company.current_price && (
                         <div className="text-right">
-                          <div className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                            Share Price
+                          <div className="font-numeric text-[10px] font-medium tracking-wider text-slate-500 uppercase">
+                            Price
                           </div>
-                          <div className="font-numeric text-lg font-extrabold text-slate-900">
-                            ₹{activeAnalysis.company.current_price.toLocaleString("en-IN", {
+                          <div className="font-numeric text-lg font-semibold text-white">
+                            ₹
+                            {activeAnalysis.company.current_price.toLocaleString("en-IN", {
                               maximumFractionDigits: 2,
                             })}
                           </div>
                         </div>
                       )}
                       {activeAnalysis.company.market_cap && (
-                        <div className="border-l border-slate-200 pl-5 text-right">
-                          <div className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                        <div className="border-l border-white/[0.08] pl-6 text-right">
+                          <div className="font-numeric text-[10px] font-medium tracking-wider text-slate-500 uppercase">
                             Market Cap
                           </div>
-                          <div className="font-numeric text-lg font-extrabold text-slate-900">
+                          <div className="font-numeric text-lg font-semibold text-white">
                             {formatMarketCap(
                               activeAnalysis.company.market_cap,
                               activeAnalysis.company.currency
@@ -271,27 +244,29 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Warnings Banner (if any) */}
+                  {/* Warnings Banner */}
                   {activeAnalysis.warnings.length > 0 && (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                    <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-4">
                       <div className="flex items-start gap-3">
-                        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-                        <div className="space-y-1 text-xs text-amber-950">
-                          <p className="font-bold">Data &amp; Applicability Notes</p>
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                        <div className="space-y-1 text-xs text-amber-200">
+                          <p className="font-semibold">Data &amp; Applicability Notes</p>
                           {activeAnalysis.warnings.map((w, idx) => (
-                            <p key={idx}>• {w}</p>
+                            <p key={idx} className="text-amber-200/85">
+                              • {w}
+                            </p>
                           ))}
                         </div>
                       </div>
                     </div>
                   )}
 
-                  {/* Top Visual Row: Gauge + Trend + Factor Attribution */}
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  {/* Top Bento Row: Gauge + Trend & Factor Attribution */}
+                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                     <div className="lg:col-span-4">
                       <ScoreGauge analysis={activeAnalysis} />
                     </div>
-                    <div className="grid grid-cols-1 gap-6 lg:col-span-8">
+                    <div className="grid grid-cols-1 gap-5 lg:col-span-8">
                       <TrendChart
                         trend={report.trend}
                         selectedYearOffset={selectedYearOffset}
@@ -301,10 +276,10 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* 8 Forensic Ratio Cards */}
+                  {/* 8 Forensic Signal Cards */}
                   <ComponentGrid components={activeAnalysis.components} />
 
-                  {/* Extracted Side-by-Side Financials */}
+                  {/* Side-by-Side Indian Financials */}
                   <FinancialsTable
                     analysis={activeAnalysis}
                     classicAqi={classicAqi}
@@ -331,20 +306,15 @@ export default function App() {
         {activeTab === "methodology" && <MethodologyView />}
       </main>
 
-      {/* Clean Institutional Footer */}
-      <footer className="mt-12 border-t border-slate-200/80 bg-white">
+      <footer className="mt-16 border-t border-white/[0.06] bg-[#07090E]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 font-semibold text-slate-700">
-            <ShieldCheck className="h-4 w-4 text-emerald-700" />
-            <span>BeneishIndia</span>
-            <span className="text-slate-300">·</span>
-            <span className="font-normal text-slate-500">
-              Beneish (1999) Forensic Earnings Screen for NSE &amp; BSE
-            </span>
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-slate-300">beneish / india</span>
+            <span className="text-slate-700">·</span>
+            <span>Beneish (1999) Forensic Earnings Model</span>
           </div>
-          <p className="text-center text-[11px] text-slate-400 sm:text-right">
-            Probabilistic forensic screen for educational &amp; research use only. Not investment
-            advice or proof of fraud.
+          <p className="text-center text-[11px] text-slate-600 sm:text-right">
+            Probabilistic forensic screen for research only. Not investment advice or proof of fraud.
           </p>
         </div>
       </footer>
