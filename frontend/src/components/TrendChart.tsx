@@ -1,14 +1,14 @@
 import {
+  Area,
   CartesianGrid,
+  ComposedChart,
   Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { TrendingUp } from "lucide-react";
 import type { TrendPoint } from "../types";
 import { formatScore } from "../utils/format";
 
@@ -28,20 +28,19 @@ export function TrendChart({
   const maxVal = Math.ceil(Math.max(...scores) + 0.5);
 
   return (
-    <div className="surface-card flex flex-col justify-between rounded-2xl p-6">
+    <div className="slick-card flex flex-col justify-between rounded-2xl p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Multi-Year Trajectory</span>
-          </div>
-          <h3 className="mt-0.5 text-lg font-bold text-slate-900">
-            Historical M-Score Trend
+          <span className="font-numeric text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+            Multi-Year Trajectory
+          </span>
+          <h3 className="mt-1 text-base font-semibold tracking-tight text-white">
+            Historical M-Score
           </h3>
         </div>
 
-        {/* Interactive FY Selector Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* FY Switcher Pills */}
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-white/[0.04] p-1 ring-1 ring-white/[0.06]">
           {[...trend].reverse().map((pt) => {
             const active = pt.year_offset === selectedYearOffset;
             return (
@@ -49,10 +48,10 @@ export function TrendChart({
                 key={pt.short_label}
                 type="button"
                 onClick={() => onSelectYearOffset(pt.year_offset)}
-                className={`font-numeric rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
+                className={`font-numeric rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
                   active
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-white text-[#07090E]"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 {pt.short_label}
@@ -62,121 +61,129 @@ export function TrendChart({
         </div>
       </div>
 
-      <p className="mt-1 text-xs text-slate-500">
-        Select any fiscal year pill above to inspect that year&apos;s full forensic ratio breakdown.
-      </p>
-
-      <div className="mt-4 h-60 w-full">
+      <div className="mt-4 h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={trend} margin={{ top: 14, right: 20, left: -12, bottom: 6 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+          <ComposedChart data={trend} margin={{ top: 14, right: 18, left: -16, bottom: 4 }}>
+            <defs>
+              <linearGradient id="m8AreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#34d399" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="#34d399" stopOpacity={0.0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="short_label"
-              tick={{ fill: "#475569", fontSize: 12, fontWeight: 600 }}
-              axisLine={{ stroke: "#cbd5e1" }}
+              tick={{ fill: "#94a3b8", fontSize: 11, fontFamily: "JetBrains Mono" }}
+              axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
               tickLine={false}
             />
             <YAxis
               domain={[minVal, maxVal]}
-              tick={{ fill: "#64748b", fontSize: 11 }}
+              tick={{ fill: "#64748b", fontSize: 11, fontFamily: "JetBrains Mono" }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#ffffff",
-                borderColor: "#e2e8f0",
+                backgroundColor: "#0c1018",
+                borderColor: "rgba(255,255,255,0.12)",
                 borderRadius: "12px",
-                boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.12)",
+                boxShadow: "0 16px 40px -10px rgba(0, 0, 0, 0.85)",
                 fontSize: "12px",
+                color: "#f8fafc",
               }}
+              itemStyle={{ fontFamily: "JetBrains Mono" }}
+              labelStyle={{ color: "#94a3b8", marginBottom: "4px", fontWeight: 600 }}
               formatter={(value: number, name: string) => [
                 formatScore(value),
-                name === "m_score_8" ? "8-Variable M-Score" : "5-Variable M-Score",
+                name === "m_score_8" ? "8-Var M-Score" : "5-Var M-Score",
               ]}
               labelFormatter={(label) => `Fiscal Year ${label}`}
             />
             <ReferenceLine
               y={-1.78}
-              stroke="#e11d48"
-              strokeDasharray="5 4"
-              strokeWidth={1.75}
+              stroke="#fb7185"
+              strokeDasharray="4 4"
+              strokeWidth={1.4}
               label={{
                 value: "Red Flag (-1.78)",
                 position: "insideTopRight",
-                fill: "#be123c",
+                fill: "#fb7185",
                 fontSize: 10,
-                fontWeight: 700,
+                fontFamily: "JetBrains Mono",
               }}
             />
             <ReferenceLine
               y={-2.22}
-              stroke="#d97706"
+              stroke="#fbbf24"
+              strokeOpacity={0.55}
               strokeDasharray="3 4"
-              strokeWidth={1.25}
-              label={{
-                value: "Watch (-2.22)",
-                position: "insideBottomRight",
-                fill: "#b45309",
-                fontSize: 10,
-                fontWeight: 600,
-              }}
+              strokeWidth={1.1}
+            />
+            <Area
+              type="monotone"
+              dataKey="m_score_8"
+              stroke="none"
+              fill="url(#m8AreaGrad)"
+              tooltipType="none"
             />
             <Line
               type="monotone"
               dataKey="m_score_8"
-              stroke="#0f172a"
-              strokeWidth={3}
+              stroke="#f8fafc"
+              strokeWidth={2.5}
               dot={(props) => {
                 const { cx, cy, payload } = props;
                 if (cx === undefined || cy === undefined) return <g />;
                 const isSelected = payload.year_offset === selectedYearOffset;
                 const fill =
                   payload.risk_tier === "high"
-                    ? "#e11d48"
+                    ? "#fb7185"
                     : payload.risk_tier === "watch"
-                    ? "#d97706"
-                    : "#059669";
+                    ? "#fbbf24"
+                    : "#34d399";
                 return (
                   <circle
                     key={payload.short_label}
                     cx={cx}
                     cy={cy}
-                    r={isSelected ? 7 : 5}
+                    r={isSelected ? 6.5 : 4.5}
                     fill={fill}
-                    stroke="#ffffff"
+                    stroke="#07090e"
                     strokeWidth={2.5}
                     className="cursor-pointer"
                     onClick={() => onSelectYearOffset(payload.year_offset)}
                   />
                 );
               }}
-              activeDot={{ r: 8, stroke: "#0f172a", strokeWidth: 2 }}
+              activeDot={{ r: 7.5, stroke: "#ffffff", strokeWidth: 2 }}
             />
             <Line
               type="monotone"
               dataKey="m_score_5"
-              stroke="#94a3b8"
-              strokeWidth={1.75}
+              stroke="#64748b"
+              strokeWidth={1.5}
               strokeDasharray="4 4"
-              dot={{ r: 3, fill: "#94a3b8" }}
+              dot={{ r: 2.5, fill: "#64748b" }}
             />
-          </LineChart>
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-[11px] text-slate-500">
         <div className="flex items-center gap-4">
-          <span className="flex items-center gap-1.5 font-semibold text-slate-700">
-            <span className="inline-block h-0.5 w-4 bg-slate-900" />
-            8-Var M-Score
+          <span className="flex items-center gap-1.5 text-slate-300">
+            <span className="inline-block h-0.5 w-4 bg-white" />
+            8-Var
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-slate-400" />
-            5-Var M-Score
+            <span className="inline-block h-0.5 w-4 border-t border-dashed border-slate-500" />
+            5-Var
           </span>
         </div>
-        <span>{trend.length} fiscal year comparison{trend.length === 1 ? "" : "s"} available</span>
+        <span className="font-numeric text-[10px]">
+          Click any FY pill to switch breakdown
+        </span>
       </div>
     </div>
   );
