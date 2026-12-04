@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import re
+import time
+from typing import Optional
+
+import yfinance as yf
 
 from app.models import PresetInfo, StockDirectoryItem
 
@@ -153,9 +157,50 @@ INDIAN_STOCK_DIRECTORY: list[StockDirectoryItem] = [
     StockDirectoryItem(symbol="GAIL", name="GAIL (India) Limited", sector="Energy"),
     StockDirectoryItem(symbol="TATAPOWER", name="Tata Power Company Limited", sector="Power & Utilities"),
     StockDirectoryItem(symbol="DLF", name="DLF Limited", sector="Real Estate"),
+    StockDirectoryItem(symbol="ETERNAL", name="Eternal Limited (formerly Zomato)", sector="Consumer Tech"),
+    StockDirectoryItem(symbol="LAURUSLABS", name="Laurus Labs Limited", sector="Pharma"),
+    StockDirectoryItem(symbol="POLYCAB", name="Polycab India Limited", sector="Industrials"),
+    StockDirectoryItem(symbol="IRCTC", name="Indian Railway Catering & Tourism Corp", sector="Travel & Tourism"),
+    StockDirectoryItem(symbol="MRF", name="MRF Limited", sector="Automobiles"),
 ]
 
+# Common brand/short-name aliases used by Indian investors
+COMMON_ALIASES: dict[str, str] = {
+    "zomato": "ETERNAL",
+    "hul": "HINDUNILVR",
+    "hindustan unilever": "HINDUNILVR",
+    "l&t": "LT",
+    "larsen": "LT",
+    "larsen and toubro": "LT",
+    "dmart": "DMART",
+    "d-mart": "DMART",
+    "indigo": "INDIGO",
+    "sun pharma": "SUNPHARMA",
+    "dr reddy": "DRREDDY",
+    "dr reddys": "DRREDDY",
+    "asian paints": "ASIANPAINT",
+    "mahindra": "M&M",
+    "bajaj auto": "BAJAJ-AUTO",
+    "laurus": "LAURUSLABS",
+    "laurus labs": "LAURUSLABS",
+    "tata motors": "TATAMOTORS",
+    "tata steel": "TATASTEEL",
+    "tata power": "TATAPOWER",
+    "coal india": "COALINDIA",
+    "airtel": "BHARTIARTL",
+    "bharti airtel": "BHARTIARTL",
+    "ultratech": "ULTRACEMCO",
+    "nestle": "NESTLEIND",
+    "divis": "DIVISLAB",
+    "divi": "DIVISLAB",
+    "pidilite": "PIDILITIND",
+    "apollo": "APOLLOHOSP",
+    "polycab": "POLYCAB",
+}
+
 _BSE_CODE_RE = re.compile(r"^\d{6}$")
+_SEARCH_CACHE_TTL = 600  # 10 minutes
+_SEARCH_CACHE: dict[tuple[str, str], tuple[float, list[StockDirectoryItem]]] = {}
 
 
 def normalize_indian_ticker(raw_symbol: str, default_exchange: str = "NSE") -> tuple[str, str]:
@@ -189,22 +234,171 @@ def normalize_indian_ticker(raw_symbol: str, default_exchange: str = "NSE") -> t
 
 
 def search_indian_stocks(query: str, limit: int = 10) -> list[StockDirectoryItem]:
-    """Search the curated Indian NSE stock directory by ticker symbol, company name, or sector."""
+    """Search the local curated Indian NSE stock directory by ticker, alias, company name, or sector."""
     q = query.strip().lower()
     if not q:
         return INDIAN_STOCK_DIRECTORY[:limit]
 
+    alias_target = COMMON_ALIASES.get(q)
     exact_prefix: list[StockDirectoryItem] = []
     contains: list[StockDirectoryItem] = []
     for item in INDIAN_STOCK_DIRECTORY:
         sym_l = item.symbol.lower()
         name_l = item.name.lower()
         sec_l = item.sector.lower()
-        if sym_l.startswith(q) or name_l.startswith(q):
+        if alias_target and item.symbol == alias_target:
+            exact_prefix.insert(0, item)
+        elif sym_l.startswith(q) or name_l.startswith(q):
             exact_prefix.append(item)
         elif q in sym_l or q in name_l or q in sec_l:
             contains.append(item)
     return (exact_prefix + contains)[:limit]
+
+
+def _query_yfinance_indian_equities(
+    query: str,
+    preferred_exchange: str = "NSE",
+    limit: int = 10,
+) -> list[StockDirectoryItem]:
+    """Query Yahoo Finance live search and filter to Indian NSE/BSE equities only."""
+    pref = preferred_exchange.strip().upper()
+    preferred_suffix = ".BO" if pref == "BSE" else ".NS"
+
+    def _run_search(term: str) -> list[dict]:
+        try:
+            search = yf.Search(term, max_results=15)
+            return list(search.quotes or [])
+        except Exception:
+            return []
+
+    quotes = _run_search(query)
+    indian_raw = [
+        q
+        for q in quotes
+        if str(q.get("quoteType", "")).upper() == "EQUITY"
+        and str(q.get("symbol", "")).upper().endswith((".NS", ".BO"))
+    ]
+
+    # Secondary fallback if bare query returned mostly non-Indian symbols
+    if not indian_raw and len(query.strip()) >= 2:
+        suffix_hint = "BSE" if pref == "BSE" else "NSE"
+        quotes_fallback = _run_search(f"{query.strip()} {suffix_hint}")
+        indian_raw = [
+            q
+            for q in quotes_fallback
+            if str(q.get("quoteType", "")).upper() == "EQUITY"
+            and str(q.get("symbol", "")).upper().endswith((".NS", ".BO"))
+        ]
+
+    # Prefer listings on the selected exchange, deduplicating by base symbol
+    by_base: dict[str, StockDirectoryItem] = {}
+    ordered = sorted(
+        indian_raw,
+        key=lambda q: 0 if str(q.get("symbol", "")).upper().endswith(preferred_suffix) else 1,
+    )
+    for q in ordered:
+        full_sym = str(q.get("symbol", "")).upper()
+        is_bse = full_sym.endswith(".BO")
+        base_sym = full_sym[:-3] if full_sym.endswith((".NS", ".BO")) else full_sym
+        if not base_sym or base_sym in by_base:
+            continue
+        name = str(q.get("longname") or q.get("shortname") or base_sym).strip()
+        sector = str(q.get("sector") or q.get("industry") or "Indian Equity").strip()
+        by_base[base_sym] = StockDirectoryItem(
+            symbol=base_sym,
+            name=name,
+            sector=sector,
+            exchange="BSE" if is_bse else "NSE",
+        )
+        if len(by_base) >= limit:
+            break
+
+    return list(by_base.values())
+
+
+def search_indian_stocks_live(
+    query: str,
+    exchange: str = "NSE",
+    limit: int = 10,
+) -> list[StockDirectoryItem]:
+    """Hybrid search across local curated NSE list + live Yahoo Finance NSE/BSE directory."""
+    q = query.strip()
+    exch = exchange.strip().upper() or "NSE"
+    if not q:
+        return [
+            StockDirectoryItem(
+                symbol=item.symbol,
+                name=item.name,
+                sector=item.sector,
+                exchange=exch,
+            )
+            for item in INDIAN_STOCK_DIRECTORY[:limit]
+        ]
+
+    cache_key = (q.lower(), exch)
+    now = time.time()
+    cached = _SEARCH_CACHE.get(cache_key)
+    if cached and (now - cached[0]) < _SEARCH_CACHE_TTL:
+        return cached[1][:limit]
+
+    local_matches = search_indian_stocks(q, limit=limit)
+    merged: list[StockDirectoryItem] = []
+    seen: set[str] = set()
+
+    for item in local_matches:
+        seen.add(item.symbol.upper())
+        merged.append(
+            StockDirectoryItem(
+                symbol=item.symbol,
+                name=item.name,
+                sector=item.sector,
+                exchange=exch,
+            )
+        )
+
+    # Query live Yahoo Finance search for any 2+ char query so ALL ~2,000+ NSE/BSE stocks appear
+    if len(q) >= 2:
+        live_term = COMMON_ALIASES.get(q.lower(), q)
+        live_matches = _query_yfinance_indian_equities(live_term, preferred_exchange=exch, limit=limit)
+        for item in live_matches:
+            if item.symbol.upper() not in seen:
+                seen.add(item.symbol.upper())
+                merged.append(item)
+
+    result = merged[:limit]
+    _SEARCH_CACHE[cache_key] = (now, result)
+    return result
+
+
+def resolve_indian_symbol(
+    raw_query: str,
+    default_exchange: str = "NSE",
+) -> Optional[tuple[str, str]]:
+    """Resolve a partial company name or brand alias (e.g. 'laurus', 'zomato') to an Indian Yahoo ticker."""
+    q = raw_query.strip()
+    if not q:
+        return None
+
+    exch = default_exchange.strip().upper() or "NSE"
+    suffix = ".BO" if exch == "BSE" else ".NS"
+
+    alias = COMMON_ALIASES.get(q.lower())
+    if alias:
+        return f"{alias}{suffix}", exch
+
+    # Check live Yahoo Finance search first for highest accuracy across all NSE/BSE stocks
+    live = _query_yfinance_indian_equities(q, preferred_exchange=exch, limit=5)
+    if live:
+        best = live[0]
+        best_suffix = ".BO" if best.exchange == "BSE" else ".NS"
+        return f"{best.symbol}{best_suffix}", best.exchange
+
+    # Fallback to local directory substring match
+    local = search_indian_stocks(q, limit=1)
+    if local:
+        return f"{local[0].symbol}{suffix}", exch
+
+    return None
 
 
 def get_preset_tickers(preset_id: str) -> list[str]:
