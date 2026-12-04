@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Download, FileSpreadsheet } from "lucide-react";
+import { Download } from "lucide-react";
 import type { BeneishAnalysis } from "../types";
 import {
   downloadResultsCsv,
@@ -53,29 +53,24 @@ export function FinancialsTable({
   const slug = analysis.company.symbol.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
 
   return (
-    <section className="surface-card overflow-hidden rounded-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 px-6 py-5">
+    <section className="slick-card overflow-hidden rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] px-6 py-5">
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-            <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Extracted Statement Inputs</span>
-          </div>
-          <h3 className="mt-0.5 text-lg font-bold text-slate-900">
-            Side-by-Side Financial Comparison{" "}
-            <span className="text-sm font-medium text-slate-400">
-              ({currency.toUpperCase() === "INR" ? "₹ Crores" : currency})
-            </span>
+          <span className="font-numeric text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+            Statement Inputs ({currency.toUpperCase() === "INR" ? "₹ Crores" : currency})
+          </span>
+          <h3 className="mt-1 text-base font-semibold tracking-tight text-white">
+            Side-by-Side Financial Comparison
           </h3>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* AQI Mode Toggle */}
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/[0.06]">
             <input
               type="checkbox"
               checked={classicAqi}
               onChange={(e) => onToggleClassicAqi(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+              className="h-3.5 w-3.5 rounded border-white/20 bg-transparent accent-emerald-400"
             />
             <span>Classic 1999 AQI</span>
           </label>
@@ -83,17 +78,17 @@ export function FinancialsTable({
           <button
             type="button"
             onClick={() => downloadResultsCsv([analysis], `beneish_${slug}.csv`)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:border-slate-300 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
           >
-            <Download className="h-3.5 w-3.5 text-slate-500" />
+            <Download className="h-3.5 w-3.5 text-slate-400" />
             CSV
           </button>
           <button
             type="button"
             onClick={() => downloadResultsJson([analysis], `beneish_${slug}.json`)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:border-slate-300 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
           >
-            <Download className="h-3.5 w-3.5 text-slate-500" />
+            <Download className="h-3.5 w-3.5 text-slate-400" />
             JSON
           </button>
         </div>
@@ -102,20 +97,20 @@ export function FinancialsTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-              <th className="px-6 py-3">Financial Line Item</th>
-              <th className="px-6 py-3 text-right">{cur.fiscal_year}</th>
-              <th className="px-6 py-3 text-right">{prev.fiscal_year}</th>
-              <th className="px-6 py-3 text-right">YoY Change</th>
+            <tr className="border-b border-white/[0.06] bg-white/[0.02] text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+              <th className="px-6 py-3">Line Item</th>
+              <th className="font-numeric px-6 py-3 text-right">{cur.fiscal_year}</th>
+              <th className="font-numeric px-6 py-3 text-right">{prev.fiscal_year}</th>
+              <th className="px-6 py-3 text-right">YoY</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-white/[0.04]">
             {groups.map((grp) => (
               <Fragment key={grp}>
-                <tr className="bg-slate-50/60">
+                <tr className="bg-white/[0.02]">
                   <td
                     colSpan={4}
-                    className="px-6 py-2 text-[11px] font-extrabold tracking-wider text-emerald-800 uppercase"
+                    className="font-numeric px-6 py-2 text-[10px] font-semibold tracking-widest text-emerald-400/90 uppercase"
                   >
                     {grp}
                   </td>
@@ -127,22 +122,22 @@ export function FinancialsTable({
                     const isPositive = yoy.startsWith("+");
                     const isNegative = yoy.startsWith("-");
                     return (
-                      <tr key={row.label} className="hover:bg-slate-50/80">
-                        <td className="px-6 py-3 font-medium text-slate-800">{row.label}</td>
-                        <td className="font-numeric px-6 py-3 text-right font-semibold text-slate-900">
+                      <tr key={row.label} className="transition-colors hover:bg-white/[0.025]">
+                        <td className="px-6 py-3 text-[13px] text-slate-300">{row.label}</td>
+                        <td className="font-numeric px-6 py-3 text-right text-[13px] font-medium text-white">
                           {formatMoney(row.current, currency)}
                         </td>
-                        <td className="font-numeric px-6 py-3 text-right text-slate-500">
+                        <td className="font-numeric px-6 py-3 text-right text-[13px] text-slate-500">
                           {formatMoney(row.prior, currency)}
                         </td>
-                        <td className="font-numeric px-6 py-3 text-right text-xs font-bold">
+                        <td className="font-numeric px-6 py-3 text-right text-xs font-medium">
                           <span
-                            className={`inline-block rounded-md px-2 py-0.5 ${
+                            className={`inline-block rounded px-1.5 py-0.5 ${
                               isPositive
-                                ? "bg-emerald-50 text-emerald-700"
+                                ? "bg-emerald-500/10 text-emerald-400"
                                 : isNegative
-                                ? "bg-rose-50 text-rose-700"
-                                : "text-slate-400"
+                                ? "bg-rose-500/10 text-rose-400"
+                                : "text-slate-600"
                             }`}
                           >
                             {yoy}
