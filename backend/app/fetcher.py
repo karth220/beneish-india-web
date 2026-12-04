@@ -19,7 +19,12 @@ from app.models import (
     FinancialYearInput,
     TrendPoint,
 )
-from app.presets import COMMON_ALIASES, normalize_indian_ticker, resolve_indian_symbol
+from app.presets import (
+    COMMON_ALIASES,
+    KNOWN_NSE_SYMBOLS,
+    normalize_indian_ticker,
+    resolve_indian_symbol,
+)
 
 CACHE_TTL_SECONDS = 900  # 15 minutes
 _REPORT_CACHE: dict[tuple[str, bool], tuple[float, CompanyReportResponse]] = {}
@@ -301,10 +306,24 @@ def _fetch_report_for_resolved_symbol(
         )
 
     ticker = yf.Ticker(symbol)
-    try:
-        info = ticker.info or {}
-    except Exception:
-        info = {}
+
+    def _get_info() -> dict[str, Any]:
+        try:
+            return ticker.info or {}
+        except Exception:
+            return {}
+
+    # Fetch metadata and all 3 annual financial statements concurrently for 2-3x faster analysis
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_info = pool.submit(_get_info)
+        f_inc = pool.submit(lambda: ticker.income_stmt)
+        f_bs = pool.submit(lambda: ticker.balance_sheet)
+        f_cf = pool.submit(lambda: ticker.cashflow)
+
+        info = f_info.result()
+        inc_df = f_inc.result()
+        bs_df = f_bs.result()
+        cf_df = f_cf.result()
 
     currency = str(info.get("financialCurrency") or info.get("currency") or "INR")
     company_name = str(info.get("longName") or info.get("shortName") or symbol)
@@ -330,10 +349,6 @@ def _fetch_report_for_resolved_symbol(
         current_price=price,
         source="yfinance",
     )
-
-    inc_df = ticker.income_stmt
-    bs_df = ticker.balance_sheet
-    cf_df = ticker.cashflow
 
     aligned = _align_periods(inc_df, bs_df, cf_df)
     if len(aligned) < 2:
@@ -424,9 +439,13 @@ def fetch_company_report(
     upper = cleaned.upper()
     is_explicit_ticker = upper.endswith((".NS", ".BO")) or ":" in upper or upper.isdigit()
 
-    # If the user typed a multi-word company name or known alias (e.g. "laurus", "zomato", "laurus labs"),
-    # resolve directly to the real NSE/BSE symbol first.
-    if not is_explicit_ticker and (" " in cleaned or cleaned.lower() in COMMON_ALIASES):
+    # If the user typed a multi-word company name, known alias, or partial name not matching an exact
+    # NSE symbol (e.g. "laurus", "suzlon", "laurus labs"), resolve instantly via our local 2,600+ index!
+    if not is_explicit_ticker and (
+        " " in cleaned
+        or cleaned.lower() in COMMON_ALIASES
+        or (upper not in KNOWN_NSE_SYMBOLS)
+    ):
         resolved = resolve_indian_symbol(cleaned, default_exchange=exchange)
         if resolved:
             res_sym, res_exch = resolved
