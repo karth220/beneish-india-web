@@ -1,4 +1,3 @@
-import { AlertCircle, CheckCircle2, HelpCircle } from "lucide-react";
 import type { ComponentDetail } from "../types";
 
 interface ComponentGridProps {
@@ -10,25 +9,24 @@ export function ComponentGrid({ components }: ComponentGridProps) {
     <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-            Eight-Variable Forensic Signals
+          <span className="font-numeric text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
+            Forensic Signals
           </span>
-          <h3 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Component Ratio Breakdown
+          <h3 className="mt-0.5 text-lg font-semibold tracking-tight text-white">
+            Eight-Variable Breakdown
           </h3>
         </div>
         <p className="text-xs text-slate-500">
-          Benchmarks from Beneish (1999) Table 2: Non-Manipulator vs. Manipulator sample means.
+          Benchmarks from Beneish (1999) Table 2: Non-Manipulator vs. Manipulator means.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {components.map((item) => {
           const isTata = item.name === "TATA";
           const displayVal = isTata ? item.value.toFixed(4) : item.value.toFixed(3);
           const impactSign = item.impact_vs_neutral >= 0 ? "+" : "";
 
-          // Normalize visual bar position between [minRange, maxRange]
           const minRange = isTata ? -0.12 : 0.6;
           const maxRange = isTata ? 0.14 : 1.75;
           const toPct = (v: number) =>
@@ -41,103 +39,103 @@ export function ComponentGrid({ components }: ComponentGridProps) {
           return (
             <div
               key={item.name}
-              className={`surface-card group relative flex flex-col justify-between rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                item.red_flag ? "border-rose-200/90" : ""
+              className={`slick-card slick-card-hover relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 ${
+                item.red_flag ? "border-rose-500/25" : ""
               }`}
             >
+              {/* Subtle top hairline accent for flagged cards */}
+              {item.red_flag && (
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-rose-500/70 to-transparent" />
+              )}
+
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-numeric text-sm font-extrabold text-slate-900">
+                      <span className="font-numeric text-xs font-bold tracking-wide text-white">
                         {item.name}
                       </span>
-                      <span className="font-numeric text-[11px] font-medium text-slate-400">
-                        × {item.coefficient > 0 ? `+${item.coefficient}` : item.coefficient}
+                      <span className="font-numeric text-[10px] text-slate-500">
+                        ×{item.coefficient > 0 ? `+${item.coefficient}` : item.coefficient}
                       </span>
                     </div>
-                    <h4 className="mt-0.5 text-xs font-semibold text-slate-600">
+                    <h4 className="mt-0.5 text-[11px] font-medium text-slate-400">
                       {item.full_name}
                     </h4>
                   </div>
 
                   {item.imputed ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                      <HelpCircle className="h-3 w-3" />
+                    <span className="font-numeric inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300">
                       IMPUTED
                     </span>
                   ) : item.red_flag ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">
-                      <AlertCircle className="h-3 w-3" />
+                    <span className="font-numeric inline-flex items-center gap-1 rounded-md border border-rose-500/25 bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-rose-300">
                       FLAG
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                      <CheckCircle2 className="h-3 w-3" />
+                    <span className="font-numeric inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300">
                       OK
                     </span>
                   )}
                 </div>
 
-                {/* Big Metric + Weighted Delta */}
+                {/* Numeric Readout + Weighted Impact */}
                 <div className="mt-4 flex items-baseline justify-between">
                   <span
-                    className={`font-numeric text-2xl font-extrabold tracking-tight ${
+                    className={`font-numeric text-2xl font-bold tracking-tight ${
                       item.red_flag
-                        ? "text-rose-700"
+                        ? "text-rose-400"
                         : item.imputed
-                        ? "text-amber-700"
-                        : "text-slate-900"
+                        ? "text-amber-300"
+                        : "text-white"
                     }`}
                   >
                     {displayVal}
                   </span>
                   <span
-                    className={`font-numeric rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
+                    className={`font-numeric rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                       item.impact_vs_neutral > 0.005
-                        ? "bg-rose-50 text-rose-700"
+                        ? "bg-rose-500/12 text-rose-300"
                         : item.impact_vs_neutral < -0.005
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-500"
+                        ? "bg-emerald-500/12 text-emerald-300"
+                        : "bg-white/[0.04] text-slate-500"
                     }`}
                   >
                     {impactSign}
-                    {item.impact_vs_neutral.toFixed(3)} pts
+                    {item.impact_vs_neutral.toFixed(3)}
                   </span>
                 </div>
 
-                {/* Visual Benchmark Range Track */}
+                {/* Benchmark Progress Track */}
                 <div className="mt-4">
-                  <div className="relative h-2 w-full rounded-full bg-slate-100">
+                  <div className="relative h-1.5 w-full rounded-full bg-white/[0.07]">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        item.red_flag ? "bg-rose-500" : "bg-emerald-500"
+                        item.red_flag ? "bg-rose-400" : "bg-emerald-400"
                       }`}
                       style={{ width: `${valPct}%` }}
                     />
-                    {/* Non-manipulator benchmark pin */}
                     <div
                       title={`Non-Manipulator Mean: ${item.non_manipulator_mean}`}
-                      className="absolute -top-1 h-4 w-0.5 bg-slate-500"
+                      className="absolute -top-1 h-3.5 w-[1.5px] bg-slate-400"
                       style={{ left: `${nonManipPct}%` }}
                     />
-                    {/* Manipulator benchmark pin */}
                     <div
                       title={`Manipulator Mean: ${item.manipulator_mean}`}
-                      className="absolute -top-1 h-4 w-0.5 bg-rose-600"
+                      className="absolute -top-1 h-3.5 w-[1.5px] bg-rose-400"
                       style={{ left: `${manipPct}%` }}
                     />
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between text-[10px] font-medium text-slate-400">
+                  <div className="mt-2 flex items-center justify-between text-[10px] text-slate-500">
                     <span>
-                      Non-Manip:{" "}
-                      <strong className="font-numeric text-slate-600">
+                      Clean{" "}
+                      <strong className="font-numeric font-medium text-slate-300">
                         {item.non_manipulator_mean.toFixed(3)}
                       </strong>
                     </span>
                     <span>
-                      Manip:{" "}
-                      <strong className="font-numeric text-rose-600">
+                      Manip{" "}
+                      <strong className="font-numeric font-medium text-rose-400">
                         {item.manipulator_mean.toFixed(3)}
                       </strong>
                     </span>
@@ -145,9 +143,9 @@ export function ComponentGrid({ components }: ComponentGridProps) {
                 </div>
               </div>
 
-              <div className="mt-4 border-t border-slate-100 pt-3">
-                <p className="text-[11px] leading-relaxed text-slate-500">{item.interpretation}</p>
-              </div>
+              <p className="mt-4 border-t border-white/[0.05] pt-3 text-[11px] leading-relaxed text-slate-400">
+                {item.interpretation}
+              </p>
             </div>
           );
         })}
