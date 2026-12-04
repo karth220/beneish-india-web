@@ -33,6 +33,7 @@ export function HeroSearch({
 }: HeroSearchProps) {
   const [query, setQuery] = useState(initialSymbol);
   const [suggestions, setSuggestions] = useState<StockDirectoryItem[]>([]);
+  const [searching, setSearching] = useState(false);
   const [open, setOpen] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,20 +46,24 @@ export function HeroSearch({
 
   useEffect(() => {
     let active = true;
+    setSearching(true);
     const timer = setTimeout(() => {
-      searchStocks(query, 7)
+      searchStocks(query, exchange, 8)
         .then((items) => {
           if (active) setSuggestions(items);
         })
         .catch(() => {
           if (active) setSuggestions([]);
+        })
+        .finally(() => {
+          if (active) setSearching(false);
         });
-    }, 120);
+    }, 200);
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, exchange]);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -201,49 +206,64 @@ export function HeroSearch({
           </div>
 
           {/* Autocomplete Dropdown */}
-          {open && suggestions.length > 0 && (
+          {open && (suggestions.length > 0 || searching) && (
             <div className="absolute right-0 left-0 z-50 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10">
-              <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                Indian Listed Equities ({exchange})
+              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                <span>All NSE &amp; BSE Indian Equities ({exchange})</span>
+                {searching && (
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-medium normal-case text-emerald-700">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Searching live…
+                  </span>
+                )}
               </div>
-              <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
-                {suggestions.map((item, idx) => {
-                  const highlighted = idx === highlightIdx;
-                  return (
-                    <li key={item.symbol}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQuery(item.symbol);
-                          submit(item.symbol);
-                        }}
-                        className={`flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors ${
-                          highlighted ? "bg-emerald-50" : "hover:bg-slate-50"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-                            <Building2 className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-numeric text-xs font-bold text-slate-900">
-                                {item.symbol}
-                              </span>
-                              <span className="text-xs font-medium text-slate-600">
-                                {item.name}
-                              </span>
+              {suggestions.length > 0 ? (
+                <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
+                  {suggestions.map((item, idx) => {
+                    const highlighted = idx === highlightIdx;
+                    return (
+                      <li key={`${item.symbol}-${item.exchange}`}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuery(item.symbol);
+                            submit(item.symbol);
+                          }}
+                          className={`flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors ${
+                            highlighted ? "bg-emerald-50" : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                              <Building2 className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-numeric text-xs font-bold text-slate-900">
+                                  {item.symbol}
+                                </span>
+                                <span className="rounded bg-emerald-50 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800">
+                                  {item.exchange}
+                                </span>
+                                <span className="truncate text-xs font-medium text-slate-600">
+                                  {item.name}
+                                </span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                          {item.sector}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                          <span className="ml-2 shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                            {item.sector}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <div className="px-4 py-4 text-center text-xs text-slate-500">
+                  Searching NSE &amp; BSE listings for &ldquo;{query}&rdquo;…
+                </div>
+              )}
             </div>
           )}
 
